@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pro Crypto Scanner</title>
+    <script src="https://s3.tradingview.com/tv.js"></script>
+
+    <style>
+        body { margin:0; font-family: Arial; background:#0d1117; color:white; }
+        .container { display:flex; height:100vh; }
+        .left { width:35%; overflow:auto; border-right:1px solid #222; }
+        .right { width:65%; }
+        .row { padding:10px; border-bottom:1px solid #222; cursor:pointer; }
+        .row:hover { background:#1f2937; }
+        .green { color:#00c853; }
+        .red { color:#ff5252; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="left" id="list"></div>
+
+    <div class="right">
+        <div id="chart" style="height:100%"></div>
+    </div>
+
+</div>
+
+<script>
+
+function loadChart(symbol) {
+    document.getElementById("chart").innerHTML = "";
+
+    new TradingView.widget({
+        "symbol": "BINANCE:" + symbol,
+        "interval": "5",
+        "theme": "dark",
+        "container_id": "chart"
+    });
+}
+
+async function loadData() {
+    let res = await fetch("https://crypto-scanner-pro.onrender.com/scanner");
+    let data = await res.json();
+
+    let html = "";
+
+    data.forEach(c => {
+        let color = c.change > 0 ? "green" : "red";
+
+        html += `
+        <div class="row" onclick="loadChart('${c.symbol}')">
+            ${c.symbol} | ${c.price} |
+            <span class="${color}">${c.change}%</span>
+        </div>`;
+    });
+
+    document.getElementById("list").innerHTML = html;
+}
+
+setInterval(loadData, 3000);
+loadData();
+
+loadChart("BTCUSDT");
+
+</script>
+
+</body>
+</html>
